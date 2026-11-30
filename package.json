@@ -1,0 +1,27 @@
+{
+  "name": "agentspend-rail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AgentSpend Rail — an autonomous agent that does real paid jobs from an Altana smart agentic wallet under a capped, allowlisted, expiring session key on Celo mainnet.",
+  "scripts": {
+    "fund": "tsx agents/fund.ts",
+    "register": "tsx agents/register_identity.ts",
+    "provision": "tsx agents/provision.ts",
+    "provision-noreg": "tsx agents/provision2.ts",
+    "run-job": "tsx agents/run_job.ts",
+    "status": "tsx agents/status.ts",
+    "revoke": "tsx agents/revoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@altananetwork/sdk": "^1.2.0",
+    "@celo/attribution-tags": "^0.7.0",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
