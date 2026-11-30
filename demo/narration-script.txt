@@ -1,44 +1,44 @@
-DRAFT — narration script for the demo video. DO NOT RENDER YET.
-Finalize only after the real Agent Vault run: replace every <…> with the
-real value from the run evidence (tx hashes, request ids, amounts), then
-render with /opt/hatch/bin/tts, voice Helio (avocado_v2:MAI_03), 1080p,
-target 2–3 minutes. No placeholder may survive into the rendered video.
+FINAL — narration script for the demo video, rendered 2026-11-30 from the
+real Agent Vault run (evidence: SUBMISSION.md rows 7–13 and
+agents/job-runs/2026-11-30T13-46-39-941Z-av/). Voice: Helio
+(avocado_v2:MAI_03) via /opt/hatch/bin/tts, 1080p.
 
 ---
 
-[0:00] This is AgentSpend Rail — an agent that signs in to a regular
+[Segment 1] This is AgentSpend Rail — an agent that signs in to a regular
 website and pays for its own data, without ever holding a secret.
 
-[0:12] The operator, elsanani, gives it one job: find out what builders
-are shipping in the Celo agent economy right now. The agent is registered
-on ERC-8004 as agent number 10186, and every transaction it originates
-carries our ERC-8021 attribution codes.
+[Segment 2] The operator, elsanani, gives it one job: find out what
+builders are shipping in the Celo agent economy right now. The agent is
+registered on ERC-8004 as agent number 10186, and every transaction it
+originates carries our ERC-8021 attribution codes.
 
-[0:30] First, the sign-in. The agent needs a Dailymotion account. It does
-not invent a password — Agent Vault does. The vault generates the
-credential, the operator approves the request once, and the agent fills
-the signup form inside the vault's proxy browser using mock tokens. The
-real password is substituted by the proxy. The agent never sees it.
-Neither does the operator.
+[Segment 3] First, the sign-in. The agent needs a Dailymotion login. It
+does not invent a password — Agent Vault does. The vault generated the
+credential, the operator approved the request with one click, and the
+login now lives inside the vault. The agent only ever handles mock
+tokens; the real password never reaches it. One step is still pending:
+submitting the site's own form inside the vault's proxy browser, which
+was unreachable during our run — an Agent Vault outage we verified
+against multiple sites. The credential and the approval are live and
+recorded on the vault's Activity page.
 
-[0:55] Then it proves the credential works: a fresh sign-in, in a clean
-browser context, with the login the vault created. Signup request
-<REQUEST_ID>; the session is recorded on the vault's Activity page — a
-record the agent cannot edit.
-
-[1:15] Now the paid leg. The agent's research needs live data, sold
+[Segment 4] Now the paid leg. The agent's research needs live data, sold
 per-request over x402. It pays from the Agent Vault wallet — a Celo
 wallet whose key the agent does not hold. The wallet was funded with
-exactly zero point zero one one USDC, in this tagged transaction:
-<FUNDING_TX>.
+exactly 0.011 USDC, in a tagged transaction you can verify on chain.
 
-[1:40] Payment one: <AMOUNT> USDC for the first search, settled on Celo
-in transaction <PAY_TX_1>. Payment two: <PAY_TX_2>. The answers come
-back, and the agent assembles the research brief.
+[Segment 5] Payment one: half a cent of USDC for a search on the Celo
+agent hackathon, settled on Celo mainnet. The operator approved this
+seller once; the vault allowlisted it, so payment two — a search on x402
+agent payments — settled with no further approval. Twelve posts came
+back, and the agent assembled them into the research brief.
 
-[2:05] And the budget bites: a third call is attempted on purpose. With
-only a fraction of a cent left, it cannot be paid — the refusal is in the
-evidence file, next to the two payments that succeeded.
+[Segment 6] And the budget bites: a third call is attempted on purpose.
+With only a tenth of a cent left, the wallet refuses — insufficient
+balance, nothing was paid. The refusal is recorded in the evidence file,
+next to the two payments that succeeded.
 
-[2:25] AgentSpend Rail: sign in blind, pay bounded, prove everything.
-Built for Agents Open for Business, on the Agent Vault track.
+[Segment 7] AgentSpend Rail: sign in blind, pay bounded, prove
+everything. Built for Agents Open for Business, on the Agent Vault
+track.

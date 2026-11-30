@@ -23,6 +23,11 @@ const GATEWAY = "https://gateway.usebuy.ai/v1/social/x/posts/search";
 const QUERIES = ["Celo agent hackathon", "x402 agent payments"];
 const PER_CALL_MAX = "0.005";
 const DAY = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+// If a payment's owner-approval expires unpaid, the SDK requires a NEW
+// idempotency key to ask again (code approval_expired). Re-runs after such
+// an expiry pass AV_ATTEMPT=<n> to suffix fresh keys; the default run keeps
+// the plain deterministic keys. Safe: an expired/unpaid key never paid.
+const ATTEMPT = process.env.AV_ATTEMPT ? `-r${process.env.AV_ATTEMPT}` : "";
 
 /** Pull human-readable post texts out of an unknown JSON shape, defensively. */
 function extractPosts(data: unknown, limit = 6): string[] {
@@ -95,10 +100,10 @@ async function main() {
       card: wallet.card,
       url: GATEWAY,
       method: "POST",
-      body: { query: QUERIES[i], type: "Latest" },
+      body: { query: QUERIES[i], type: "latest" },
       maxAmount: PER_CALL_MAX,
       token: "USDC",
-      idempotencyKey: `asr-${DAY}-q${i + 1}`,
+      idempotencyKey: `asr-${DAY}-q${i + 1}${ATTEMPT}`,
       // Wait out the operator's first-seller approval inside the call.
       wait: { timeoutMs: 16 * 60_000 },
     });
@@ -135,10 +140,10 @@ async function main() {
       card: wallet.card,
       url: GATEWAY,
       method: "POST",
-      body: { query: "celo", type: "Latest" },
+      body: { query: "celo", type: "latest" },
       maxAmount: PER_CALL_MAX,
       token: "USDC",
-      idempotencyKey: `asr-${DAY}-over`,
+      idempotencyKey: `asr-${DAY}-over${ATTEMPT}`,
       wait: { timeoutMs: 60_000 },
     });
     evidence.budgetDemo = {

@@ -1,0 +1,43 @@
+{
+  "rail": "Agent Vault pay_request (x402 via Celo facilitator)",
+  "walletHandle": "av_wallet_95evf",
+  "startedAt": "2026-11-30T13:46:39.942Z",
+  "payments": [
+    {
+      "query": "Celo agent hackathon",
+      "outcome": "paid",
+      "txHash": "0x5fc6b8aa1901471e75d281ad5d96510733a26265e246a862bbde1cae6b45e646",
+      "amount": "0.005",
+      "token": "USDC",
+      "network": "celo",
+      "httpStatus": 200,
+      "paymentId": "pay:jn74cmx4antvtg89e6r78kgnzn8k6tjt:asr-20261130-q1-r2",
+      "idempotencyKey": "asr-20261130-q1-r2",
+      "replay": false,
+      "approvalId": null
+    },
+    {
+      "query": "x402 agent payments",
+      "outcome": "paid",
+      "txHash": "0x09de0844fe717c617a6f32efe941be30490dd80ec61245d50808ce6ec5c12c75",
+      "amount": "0.005",
+      "token": "USDC",
+      "network": "celo",
+      "httpStatus": 200,
+      "paymentId": "pay:jn74cmx4antvtg89e6r78kgnzn8k6tjt:asr-20261130-q2-r2",
+      "idempotencyKey": "asr-20261130-q2-r2",
+      "replay": false,
+      "approvalId": null
+    }
+  ],
+  "budgetDemo": {
+    "expectation": "refused — only ~0.001 USDC remains of the 0.011 budget",
+    "result": {
+      "refused": true,
+      "code": "insufficient_balance",
+      "error": "payRequest: The wallet holds less than the price in USDC. Ask the owner to fund it; nothing was paid."
+    }
+  },
+  "finishedAt": "2026-11-30T13:58:45.127Z",
+  "briefPath": "/home/hatch/workspace/agents-open-for-business/agents/job-runs/2026-11-30T13-46-39-941Z-av/brief.md"
+}

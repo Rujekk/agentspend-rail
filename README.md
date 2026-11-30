@@ -12,7 +12,7 @@ Built for the Loops House hackathon **Agents Open for Business** (Celo mainnet),
 
 The operator gives the agent a research job: *"What are builders shipping in the Celo agent economy right now?"* To do it, the agent must act like a real user of the web **and** a real payer onchain:
 
-1. **Sign in like a user, without secrets.** Through Agent Vault's agent-signup flow, the agent opens an account on a regular website (Dailymotion) — the vault generates the password, the operator approves the request once, and the agent completes the signup form inside the vault's proxy browser, filling only mock tokens (`av_login_…`) that the proxy substitutes with the real values. The agent then signs in *fresh* with the created login to prove the credential works. At no point does the agent (or the operator) see the password.
+1. **Sign in like a user, without secrets.** Through Agent Vault's agent-signup flow, the agent gets a login for a regular website (Dailymotion) — the vault generates the password, the operator approves the request once, and the login is saved in the vault; the agent only ever handles mock tokens (`av_login_…`) that the proxy substitutes with the real values. At no point does the agent (or the operator) see the password. The final step — submitting the site's own form inside the vault proxy browser and the fresh sign-in proof — is scripted in `av_signup.ts`; during the 2026-11-30 run it was blocked by an Agent Vault proxy egress outage (verified destination-independent; see SUBMISSION.md status note) and completes as soon as that egress recovers.
 2. **Pay like an agent, without a wallet key.** The agent pays **0.005 USDC per call** over **x402** to real data services on the usebuy.ai gateway (X post search) using Agent Vault's `payRequest` — the payment is made from the **Agent Vault agent wallet** (a Celo-mainnet wallet Self creates and holds the key for; only the account holder can withdraw). The agent holds no payment key and signs nothing.
 3. **Deliver.** The paid results are synthesized into a research brief (`agents/job-runs/<ts>-av/brief.md`) with a full payment-evidence file.
 
@@ -33,8 +33,9 @@ sequenceDiagram
     A->>C: fund AV wallet with 0.011 USDC (tagged ERC-8021 tx, from faucet balance)
     A->>V: createLogin(dailymotion.com, operator email)
     V-->>A: mock tokens only — vault generated the password
-    A->>D: signup inside vault proxy browser (tokens substituted by proxy)
-    A->>D: fresh sign-in with the created login (proof it works)
+    A->>D: signup form inside vault proxy browser (tokens substituted by proxy)
+    Note over A,D: form step blocked 2026-11-30 by an Agent Vault proxy egress outage; login + approval live in the vault
+    A->>D: fresh sign-in with the created login (proof it works, same script)
     A->>V: payRequest: POST X-search (query 1), maxAmount 0.005 USDC
     V->>G: x402 payment from AV wallet, settled on Celo
     G-->>A: paid data (posts)
@@ -72,8 +73,10 @@ sequenceDiagram
 | CELO → USDC swap for the budget (Uniswap v3, Celo) — admin holds 0.011625 USDC | ✅ done |
 | ERC-8004 registration (agent #10186) | ✅ done — direct registry call, gas only |
 | Agent Vault code (catalog / fund / signup / job / status) | ✅ done — `npm run typecheck` clean; SDK read from its own type definitions |
-| Agent Vault account + wallet + API key | ⛔ **operator step** — dashboard-only, ~10 min, Free plan (no card, no KYC). Exact checklist in [SUBMISSION.md](SUBMISSION.md) |
-| Fund AV wallet (0.011 USDC, tagged) → signup → paid job → brief | scripted end-to-end (`npm run av:fund`, `av:signup`, `av:job`); runs the moment the key exists |
+| Agent Vault account + wallet + API key | ✅ done 2026-11-30 — operator dashboard session, Free plan (no card, no KYC) |
+| Fund AV wallet (0.011 USDC, tagged) | ✅ done — tx `0x1ad224580fb157e176d4af3513ebbdbb290f1ca039b19643dff8bb93da051dcc` |
+| Vault-minted Dailymotion login + operator approval | ✅ done — request `n579a4mb9xnqrqh2ya89j09fyh8k78p9`; site-form step ⚠️ blocked by an Agent Vault proxy egress outage (see SUBMISSION.md) |
+| Paid job (2 × 0.005 USDC x402) + budget-bite demo + brief | ✅ done — txs `0x5fc6b8aa…e646`, `0x09de0844…2c75`; brief in `agents/job-runs/2026-11-30T13-46-39-941Z-av/` |
 
 No step in this design needs new money: the Free plan covers the track (5 card payments / 30 days, 1 agent card, unlimited logins), the sign-in leg uses mock tokens by design, and the x402 budget comes from the faucet-funded balance we already hold.
 

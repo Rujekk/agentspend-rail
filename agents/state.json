@@ -21,5 +21,23 @@
     "transactionHash": "0x938521cbb4d9f07d96af1e41154350a9375739e7a567ba17db6dbf26c2fee1ff",
     "agentURI": "https://raw.githubusercontent.com/Rujekk/agentspend-rail/main/agent-card.json",
     "via": "direct EOA call (gas only)"
+  },
+  "agentVault": {
+    "userId": "95evf",
+    "walletHandle": "av_wallet_95evf",
+    "walletTokens": [
+      "USDC",
+      "USDT",
+      "USAT"
+    ],
+    "catalogCheckedAt": "2026-11-30T13:24:22.776Z",
+    "walletAddress": "0xdbb240c0e43d7c343593a7052843ce2808f7ea34",
+    "fundingTx": "0x1ad224580fb157e176d4af3513ebbdbb290f1ca039b19643dff8bb93da051dcc",
+    "fundingAmountUsdc": "0.011",
+    "fundedAt": "2026-11-30T13:24:39.084Z"
+  },
+  "agentVaultJobRun": {
+    "dir": "agents/job-runs/2026-11-30T13-46-39-941Z-av/",
+    "at": "2026-11-30T13:58:45.127Z"
   }
 }
