@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentSpend Rail — status</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 860px; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+  .sub { opacity: .75; margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+  .card { border: 1px solid #8886; border-radius: 10px; padding: 1rem; }
+  .card h3 { margin: 0 0 .4rem; font-size: .95rem; }
+  .ok { color: #1a9e4b; font-weight: 600; }
+  .blocked { color: #d97706; font-weight: 600; }
+  code { font-size: .8rem; word-break: break-all; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  td, th { border-bottom: 1px solid #8884; padding: .35rem .4rem; text-align: left; vertical-align: top; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>AgentSpend Rail</h1>
+<p class="sub">Session-key-bounded research agent · Altana wallet (EIP-7702) · Celo mainnet · ERC-8004 agent #10186 · operator: elsanani</p>
+
+<div class="grid">
+  <div class="card"><h3>Wallet / admin</h3><code>0xb521772A5F2E3f918174Ff1152c744243b84611d</code><br>0.202149 CELO · 0.011625 USDC</div>
+  <div class="card"><h3>Session key (agent)</h3><code>0x3b5E7fD558f85c6A0388c6BfaCE1d102e9835098</code><br>Mandate: USDC-only allowlist · 0.011 USDC/day cap · ~4-day expiry</div>
+  <div class="card"><h3>ERC-8004 identity</h3><span class="ok">REGISTERED — agent #10186</span><br><code>0x8004A169FB4a3325136EB29fA0ceB6D2e539a432</code></div>
+  <div class="card"><h3>Session grant</h3><span class="blocked">BLOCKED — KeyStore protocol fee</span><br>$0.50/key in CELO (8.5616 CELO live read); full grant ≈ 18.96 CELO vs 0.50 CELO faucet funds. Needs a ~20 CELO top-up; all remaining steps are scripted.</div>
+</div>
+
+<h2>Evidence (Celo mainnet)</h2>
+<table>
+<tr><th>Step</th><th>Transaction</th></tr>
+<tr><td>Faucet claim → wallet (0.25 CELO)</td><td><a href="https://celoscan.io/tx/0x22fdd6ddc22e659808fa2b328ba9c9522fa097d52211eaf4cfa09bf5a3b0e807"><code>0x22fdd6…e807</code></a></td></tr>
+<tr><td>Faucet claim → session (0.25 CELO)</td><td><a href="https://celoscan.io/tx/0x35a2a4ba069cb3b34fa08db4ed32d2cad1bd9c9fdcb3f5357ee88073bfb0d6f0"><code>0x35a2a4…f6f0</code></a></td></tr>
+<tr><td>Swap 0.20 CELO → 0.011625 USDC (job budget)</td><td><a href="https://celoscan.io/tx/0x7007014ba801a728e7888418fb751a513477ca393cda5145b8ec8a5a136a6e9d"><code>0x700701…6e9d</code></a></td></tr>
+<tr><td>Session → wallet top-up (0.20 CELO)</td><td><a href="https://celoscan.io/tx/0x4f92b5be18c7f9c353ea224c5a5dff2c7c4119c8642f8a76f96b80dd4e24eba6"><code>0x4f92b5…eba6</code></a></td></tr>
+<tr><td>ERC-8004 registration (agent #10186)</td><td><a href="https://celoscan.io/tx/0x938521cbb4d9f07d96af1e41154350a9375739e7a567ba17db6dbf26c2fee1ff"><code>0x938521…1ff</code></a></td></tr>
+</table>
+
+<p>Attribution codes on all self-originated txs: <code>agentspend_rail</code>, <code>celo_51ff2ced5a72</code> · Full detail: <a href="../SUBMISSION.md">SUBMISSION.md</a> · Live state: <code>npm run status</code></p>
+</body>
+</html>
