@@ -1,0 +1,25 @@
+{
+  "walletAddress": "0xb521772A5F2E3f918174Ff1152c744243b84611d",
+  "adminAddress": "0xb521772A5F2E3f918174Ff1152c744243b84611d",
+  "sessionEoaAddress": "0x3b5E7fD558f85c6A0388c6BfaCE1d102e9835098",
+  "swap": {
+    "approveTx": "0x5003447340d9a055f5253e01710f9d9e37a9efe9a4f4ed0564bb5fc5067c9d4a",
+    "swapTx": "0x7007014ba801a728e7888418fb751a513477ca393cda5145b8ec8a5a136a6e9d",
+    "amountInCelo": "0.20",
+    "quotedUsdc": "11625",
+    "receivedUsdc": "0"
+  },
+  "funding": {
+    "sessionTopupTx": "0x4f92b5be18c7f9c353ea224c5a5dff2c7c4119c8642f8a76f96b80dd4e24eba6",
+    "celoToWallet": "0.20"
+  },
+  "erc8004": {
+    "status": "registered",
+    "chainId": 42220,
+    "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "agentId": "10186",
+    "transactionHash": "0x938521cbb4d9f07d96af1e41154350a9375739e7a567ba17db6dbf26c2fee1ff",
+    "agentURI": "https://raw.githubusercontent.com/Rujekk/agentspend-rail/main/agent-card.json",
+    "via": "direct EOA call (gas only)"
+  }
+}
