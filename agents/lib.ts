@@ -35,7 +35,7 @@ export const UNISWAP_QUOTER: Address = "0x82825d0554fA07f7FC52Ab63c961F330fdEFa8
 // Our ERC-8021 codes: our own app code + the repo-derived celo_ code
 // (codeFromRepo("rujekk/agentspend-rail")). If Loops House registration
 // assigns a different celo_ code, add it to this list — suffixes are multi-code.
-export const APP_CODES = ["agentspend_rail", "celo_51ff2ced5a72"] as const;
+export const APP_CODES = ["agentspend_rail", "celo_51ff2ced5a72", "celo_2033b0b19346"] as const;
 export const dataSuffix: Hex = toDataSuffix([...APP_CODES]);
 
 export const ERC20_ABI = [
