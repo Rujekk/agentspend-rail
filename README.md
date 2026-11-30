@@ -66,7 +66,7 @@ The agent's wallet is an **EIP-7702** Altana account: the wallet address *is* th
 | Step | State |
 |---|---|
 | Faucet funding (2 × 0.25 CELO, official hackathon faucets) | ✅ done |
-| CELO → USDC swap for the job budget (Uniswap v3, Celo) | ✅ done — wallet holds 0.011625 USDC |
+| CELO → USDC swap for the job budget (Uniswap v3, Celo) | ✅ done — wallet holds 0.011625 USDC + 0.1613 CELO |
 | ERC-8004 registration (agent #10186) | ✅ done — direct registry call, gas only |
 | Altana session grant | ⛔ **blocked by a protocol fee, not by code** — see below |
 | Paid job, cap/allowlist/revoke demos | code complete (`agents/run_job.ts`, `agents/revoke.ts`), runs the moment the grant lands |

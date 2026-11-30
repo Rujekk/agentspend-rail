@@ -55,4 +55,4 @@ Every step except the session grant is complete and on-chain. The grant is block
 | ERC-8004 registry / agent id | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` / **10186** |
 | KeyStore / KeyStoreController (Celo) | `0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c` / `0x47bA5fc2A5b0CcB24BA3fAC9D4B59400eE9fd1D6` |
 | Attribution codes | `agentspend_rail`, `celo_51ff2ced5a72` |
-| Balances at write-up | wallet 0.202149 CELO + 0.011625 USDC; session EOA ~0.0499 CELO |
+| Balances at write-up | wallet 0.1613 CELO + 0.011625 USDC; session EOA ~0.0499 CELO |
