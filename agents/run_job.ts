@@ -1,3 +1,8 @@
+// ⚠️ DEPRECATED (2026-11-30 pivot) — this is the ALTANA edition of the
+// job; it never ran (the session grant it needs was blocked by Altana's
+// KeyStore fee). The live edition is agents/av_job.ts (Agent Vault).
+// Kept for history only.
+//
 // run_job.ts — the agent does its job, inside the session's mandate.
 // Job (ordered by the operator, elsanani): "What are builders shipping in the
 // Celo agent economy right now?" — two paid X-search calls via the usebuy.ai

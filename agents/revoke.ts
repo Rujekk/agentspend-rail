@@ -1,3 +1,7 @@
+// ⚠️ DEPRECATED (2026-11-30 pivot) — Altana session revoke demo; no live
+// Altana session was ever granted (KeyStore fee gate), so there is
+// nothing to revoke. Agent Vault track: agents/av_*.ts. History only.
+//
 // revoke.ts — prove the owner's kill switch, then leave the agent live.
 //   1. Admin revokes the session in ONE transaction.
 //   2. A session execute afterwards must fail (key no longer authorized).

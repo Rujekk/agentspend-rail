@@ -1,10 +1,15 @@
 {
   "name": "agentspend-rail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "AgentSpend Rail — an autonomous agent that does real paid jobs from an Altana smart agentic wallet under a capped, allowlisted, expiring session key on Celo mainnet.",
+  "description": "AgentSpend Rail — an ERC-8004 agent that signs in to a regular website through Agent Vault (Self) without ever seeing the password, and pays per-request over x402 on Celo mainnet from an Agent Vault wallet under a hard code-enforced budget. Loops House 'Agents Open for Business' — Agent Vault track.",
   "scripts": {
+    "av:catalog": "tsx agents/av_catalog.ts",
+    "av:fund": "tsx agents/av_fund.ts",
+    "av:job": "tsx agents/av_job.ts",
+    "av:signup": "tsx agents/av_signup.ts",
+    "av:status": "tsx agents/av_status.ts",
     "fund": "tsx agents/fund.ts",
     "register": "tsx agents/register_identity.ts",
     "provision": "tsx agents/provision.ts",
@@ -15,6 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@agentvault/playwright": "https://app.agentvault.io/sdk/agentvault-playwright.tgz",
     "@altananetwork/sdk": "^1.2.0",
     "@celo/attribution-tags": "^0.7.0",
     "viem": "^2.58.8"

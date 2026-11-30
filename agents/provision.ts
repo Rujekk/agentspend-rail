@@ -1,3 +1,10 @@
+// ⚠️ DEPRECATED (2026-11-30 pivot) — Altana track ABANDONED: a real
+// grantSession attempt failed because Altana's relay bundles a KeyStore
+// root-key registration fee (~8.56 CELO/key, ~19 CELO per grant) that
+// faucet funding cannot cover. Do NOT top up, do NOT retry. The entry
+// moved to the Agent Vault track — see agents/av_*.ts and README.md.
+// Kept for history only.
+//
 // provision.ts — bring the agent to life on Celo mainnet:
 //   1. Register the Altana wallet as an ERC-8004 agent (identity registry).
 //   2. Grant a session to the agent's session key: USDC-only call allowlist,

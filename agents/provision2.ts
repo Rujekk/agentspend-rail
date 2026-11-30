@@ -1,3 +1,7 @@
+// ⚠️ DEPRECATED (2026-11-30 pivot) — Altana track ABANDONED (hidden
+// KeyStore registration fee, see provision.ts banner and README.md).
+// Do NOT run. Agent Vault track: agents/av_*.ts. Kept for history only.
+//
 // provision2.ts — real grant attempt with register:false (account-only session).
 // The KeyStore registry entry is skipped (it carries a $0.50/key protocol fee
 // payable in CELO, beyond faucet funds); the account-level authorization —

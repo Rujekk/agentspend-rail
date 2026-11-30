@@ -1,117 +1,126 @@
 # AgentSpend Rail
 
-**An autonomous agent that does real paid work from an Altana smart agentic wallet — under a session key with an onchain spend cap, a contract allowlist, and an expiry. It pays its own way over x402, inside the cap, and its owner can kill it in one transaction.**
+**A credential-blind agent: it signs in to a regular website through Agent Vault (Self) — the vault invents and holds the password, the agent only ever fills mock tokens — and it pays per-request over x402 on Celo mainnet from an Agent Vault wallet whose key it never holds, bounded by a hard budget enforced in its own code.**
 
-Built for the Loops House hackathon **Agents Open for Business** (Celo mainnet), track **Altana Smart Agentic Wallets**. Operator / named user: **elsanani**.
+Built for the Loops House hackathon **Agents Open for Business** (Celo mainnet), track **Agent Vault: Online & Onchain Checkouts (Self)**. Operator / named user: **elsanani**.
+
+> **Pivot note (2026-11-30).** This entry began on the Altana track. That path is abandoned: Altana's relay bundles a KeyStore key-registration fee (≈ 8.56 CELO per key, ≈ 19 CELO per grant — read live from the KeyStoreController) that the hackathon faucets (0.50 CELO total) cannot cover, and the operator's rule for this event is *$0 new money*. The Altana scripts remain in `agents/` marked **DEPRECATED** for history; the live design is below. Research for both paths: [RESEARCH.md](RESEARCH.md).
 
 ---
 
 ## The job
 
-The operator gives the agent a research job: *"What are builders shipping in the Celo agent economy right now?"*
+The operator gives the agent a research job: *"What are builders shipping in the Celo agent economy right now?"* To do it, the agent must act like a real user of the web **and** a real payer onchain:
 
-The agent — running **only** on its session key, never the owner's admin key —
+1. **Sign in like a user, without secrets.** Through Agent Vault's agent-signup flow, the agent opens an account on a regular website (Dailymotion) — the vault generates the password, the operator approves the request once, and the agent completes the signup form inside the vault's proxy browser, filling only mock tokens (`av_login_…`) that the proxy substitutes with the real values. The agent then signs in *fresh* with the created login to prove the credential works. At no point does the agent (or the operator) see the password.
+2. **Pay like an agent, without a wallet key.** The agent pays **0.005 USDC per call** over **x402** to real data services on the usebuy.ai gateway (X post search) using Agent Vault's `payRequest` — the payment is made from the **Agent Vault agent wallet** (a Celo-mainnet wallet Self creates and holds the key for; only the account holder can withdraw). The agent holds no payment key and signs nothing.
+3. **Deliver.** The paid results are synthesized into a research brief (`agents/job-runs/<ts>-av/brief.md`) with a full payment-evidence file.
 
-1. pays **0.005 USDC per call** over **x402** to real data services on the usebuy.ai gateway (X post search),
-2. synthesizes the paid results into a research brief and delivers it (`agents/job-runs/<ts>/brief.md`),
-3. can also move money directly through the wallet (`execute`) — but only to allowlisted contracts and only up to its daily cap.
-
-The owner keeps root control: the admin key can **revoke the session in one tx**, at any time, with immediate effect.
+**Budget, enforced in code** (`agents/av_job.ts`): at most **2 paid calls**, `maxAmount` **0.005 USDC** each, token pinned to USDC — and the wallet is funded with exactly **0.011 USDC** (transferred from our existing faucet-derived balance, in a tagged transaction we originate). A third call is attempted on purpose: with ~0.001 USDC left, it cannot be paid — the budget bites in public, in the evidence file.
 
 ## Agent flow
 
 ```mermaid
 sequenceDiagram
-    participant O as Operator (elsanani, admin key)
-    participant W as Altana wallet (EIP-7702, Celo)
-    participant K as KeyStore (Celo)
-    participant A as Agent (session key)
+    participant O as Operator (elsanani)
+    participant V as Agent Vault (Self)
+    participant A as Agent (this repo)
+    participant D as dailymotion.com
     participant G as usebuy.ai gateway (x402)
-    participant F as x402 facilitator (api.x402.celo.org)
-    O->>K: register root key (one-time, $0.50 protocol fee in CELO)
-    O->>W: grantSession: USDC-only allowlist, 0.011 USDC/day cap, 4-day expiry, x402 approvals bundled
-    A->>G: POST /v1/social/x/posts/search (job query 1)
-    G-->>A: 402 Payment Required (0.005 USDC, Celo mainnet)
-    A->>A: SDK checks payment against session cap BEFORE signing
-    A->>F: signed EIP-3009 authorization (ERC-1271 via wallet)
-    F->>W: transferWithAuthorization settles 0.005 USDC to gateway payTo
+    participant C as Celo mainnet
+    O->>V: sign in (email), set up agent wallet, issue API key (Free plan)
+    O->>V: approve signup request + first seller (one click each)
+    A->>C: fund AV wallet with 0.011 USDC (tagged ERC-8021 tx, from faucet balance)
+    A->>V: createLogin(dailymotion.com, operator email)
+    V-->>A: mock tokens only — vault generated the password
+    A->>D: signup inside vault proxy browser (tokens substituted by proxy)
+    A->>D: fresh sign-in with the created login (proof it works)
+    A->>V: payRequest: POST X-search (query 1), maxAmount 0.005 USDC
+    V->>G: x402 payment from AV wallet, settled on Celo
     G-->>A: paid data (posts)
-    A->>G: query 2 — same paid flow
-    A-->>O: brief.md delivered
-    A->>G: query 3 would cross the daily cap
-    A->>A: REFUSED pre-signing (spend_limit_exceeded) — nothing signed
-    O->>W: revokeSession (one tx) → session key is powerless immediately
+    A->>V: payRequest: query 2 — same paid flow
+    A-->>O: brief.md + evidence-payments.json
+    A->>V: payRequest: query 3 (budget demo)
+    V-->>A: REFUSED — only ~0.001 USDC remains of the 0.011 budget
 ```
 
 ## Security architecture
 
 | Control | Mechanism | Enforced where |
 |---|---|---|
-| Spend cap | `SpendPermission { token: USDC, limit: 11000 (0.011 USDC), period: "day" }` (fixed UTC day) | Account contract for `execute`; SDK pre-sign check for x402 (the account never sees an x402 amount, so the signer-side check is the cap's enforcement point there — see `x402SpendCap` in the Altana SDK) |
-| Allowlist | `calls: [{ to: USDC }]` — the session may only call the USDC contract via `execute` | Account contract, at validation |
-| Expiry | Session expires ~4 days after grant | Account contract |
-| Signature scope | x402 signature-checker approvals limited to the USDC token + Permit2, for this key only | Account contract |
-| Revocation | `revokeSession` — one admin tx, immediate | Account + KeyStore |
-| Key custody | Admin key and session key are separate burner keys, stored outside this repo (mode 600); the session key alone cannot exceed its mandate | Operational |
-
-The agent's wallet is an **EIP-7702** Altana account: the wallet address *is* the admin EOA's address, upgraded by delegation. Registration of keys in Celo's standalone **KeyStore** (`0x83b30935f36d6ccf9B1ec3b5E47F2866b97cd27c`) makes the session publicly verifiable by any third party.
+| Password blindness | The vault **generates** the website password; the agent receives only mock tokens (`av_login_…`); the proxy substitutes real values inside the page. Neither agent nor operator ever sees the password | Agent Vault |
+| Login scope | A login is locked to its website (domain + authorized subdomains); fills on any other origin are refused by the proxy | Agent Vault proxy |
+| Payment key custody | The agent wallet's key is held by Agent Vault; the agent can only *request* payments via `payRequest`; only the account holder can withdraw | Agent Vault |
+| Seller approval | The first payment to a new seller requires the holder's explicit approval (dashboard, ~15-min window); per-payment prompts are configurable | Agent Vault dashboard |
+| Agent-card limits | The wallet is spent through an agent card with holder-set per-transaction / daily / monthly limits and a merchant block list | Agent Vault |
+| Hard budget in code | Max 2 paid calls, `maxAmount` 0.005 USDC each, USDC only; deterministic per-day idempotency keys — a re-run can never pay twice | `agents/av_job.ts` |
+| Bounded funding | The AV wallet is funded with exactly 0.011 USDC — even a total agent failure cannot spend more than that | `agents/av_fund.ts` (tagged tx) |
+| Kill switches | Holder can pause the agent card, revoke the API key, or deny a seller at any time; every session is recorded on the vault's Activity page, a record the agent cannot edit | Agent Vault dashboard |
+| Our own keys | The two EOAs we control are burners (faucet-funded), stored outside this repo (mode 600); they only ever held the faucet CELO/USDC used to fund the AV wallet | Operational |
 
 ## Identity & attribution
 
 - **ERC-8004** Identity Registry (Celo): `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` — this agent is **agent #10186** ([agent-card.json](agent-card.json)).
-- **ERC-8021 attribution**: every transaction we send carries the suffix for codes `agentspend_rail` + `celo_51ff2ced5a72` (repo-derived via `@celo/attribution-tags`); Altana `execute` transactions carry the same codes via the SDK's `appCode`.
+- **ERC-8021 attribution**: every transaction *we* originate carries the suffix for codes `agentspend_rail` + `celo_51ff2ced5a72` (repo-derived via `@celo/attribution-tags`) — including the AV-wallet funding transfer.
+- Honest limitation: x402 settlements are submitted by the facilitator, so they cannot carry our calldata suffix (the event FAQ says the same; sellers register a PayTo address instead). The payment tx hashes are still recorded in the job evidence.
 
-## Status (honest, on-chain verifiable)
+## Status (honest, verifiable)
 
 | Step | State |
 |---|---|
 | Faucet funding (2 × 0.25 CELO, official hackathon faucets) | ✅ done |
-| CELO → USDC swap for the job budget (Uniswap v3, Celo) | ✅ done — wallet holds 0.011625 USDC + 0.1613 CELO |
+| CELO → USDC swap for the budget (Uniswap v3, Celo) — admin holds 0.011625 USDC | ✅ done |
 | ERC-8004 registration (agent #10186) | ✅ done — direct registry call, gas only |
-| Altana session grant | ⛔ **blocked by a protocol fee, not by code** — see below |
-| Paid job, cap/allowlist/revoke demos | code complete (`agents/run_job.ts`, `agents/revoke.ts`), runs the moment the grant lands |
+| Agent Vault code (catalog / fund / signup / job / status) | ✅ done — `npm run typecheck` clean; SDK read from its own type definitions |
+| Agent Vault account + wallet + API key | ⛔ **operator step** — dashboard-only, ~10 min, Free plan (no card, no KYC). Exact checklist in [SUBMISSION.md](SUBMISSION.md) |
+| Fund AV wallet (0.011 USDC, tagged) → signup → paid job → brief | scripted end-to-end (`npm run av:fund`, `av:signup`, `av:job`); runs the moment the key exists |
 
-**The blocker.** Altana's relay requires a fresh wallet's first intent to register its root key in the KeyStore. The KeyStoreController (`0x47bA5fc2A5b0CcB24BA3fAC9D4B59400eE9fd1D6`) charges a **$0.50 registration fee per key, payable in CELO** at the Chainlink CELO/USD price — `getRegistrationFeeInWei()` read live: **8.5616 CELO**. Root + session registration with the relay's margin quotes at **≈ 18.96 CELO (≈ $1.00)**. The hackathon's CELO faucet pays 0.25 CELO per address; our total faucet funding is **0.50 CELO (≈ $0.029)** — roughly **19× short**. The USD₮ faucet was already drained when we claimed (on-chain balance 0.0052 USD₮; claims revert). Everything else in this repo was built and verified within faucet funds; the grant is the single step that cannot be. Topping the wallet up with ~20 CELO (≈ $1.16) unblocks the full flow, and every remaining step is scripted end-to-end (see Reproduction).
+No step in this design needs new money: the Free plan covers the track (5 card payments / 30 days, 1 agent card, unlimited logins), the sign-in leg uses mock tokens by design, and the x402 budget comes from the faucet-funded balance we already hold.
 
 ## Layout
 
 ```
 agents/     TypeScript agent + ops scripts (tsx)
-  lib.ts               keys (loaded from outside the repo), clients, tagged-tx helpers
-  fund.ts              faucet CELO -> USDC job budget (Uniswap v3), wallet top-up
+  lib.ts               burner keys (outside the repo), clients, tagged-tx helpers
+  agentvault.ts        AV env loading + the ⛔ operator-step gate (never prints the key)
+  av_catalog.ts        safe token-catalog summary (handles/labels only, no secrets)
+  av_fund.ts           fund the AV wallet with 0.011 USDC (tagged tx, existing balance)
+  av_signup.ts         Dailymotion signup via vault-minted login + fresh sign-in proof
+  av_job.ts            the paid job: 2 x402 calls via payRequest + budget-bite demo -> brief
+  av_status.ts         AV connection + on-chain balances + state
   register_identity.ts ERC-8004 registration (direct, gas-only)
-  provision.ts         ERC-8004 via SDK + full session grant (KeyStore-registered)
-  provision2.ts        session grant with register:false (account-only session)
-  run_job.ts           the paid research job + cap/allowlist enforcement demos
-  revoke.ts            one-tx revoke proof + re-grant
-  status.ts            read-only state dump
-  quote_probe*.ts      relay cost diagnostics (read-only)
+  fund.ts              faucet CELO -> USDC budget (Uniswap v3)
+  provision*.ts        DEPRECATED Altana session grant (abandoned — KeyStore fee gate)
+  run_job.ts           DEPRECATED Altana edition of the job (never ran)
+  revoke.ts            DEPRECATED Altana revoke demo
+  quote_probe*.ts      Altana relay cost diagnostics (read-only, historical)
 agent-card.json        ERC-8004 registration file (the agentURI target)
-dashboard/             static status page
-SUBMISSION.md          hackathon submission text + full tx evidence table
-RESEARCH.md            phase-1 research: Altana SDK, ERC-8004, attribution, x402, faucets
+demo/                  demo video + narration script (video recorded from the real run)
+dashboard/             static status page (Altana-era snapshot)
+SUBMISSION.md          hackathon submission text + full evidence table + operator steps
+RESEARCH.md            research: event rules, Altana findings, Agent Vault pivot findings
 contracts/             intentionally empty — see contracts/README.md
 ```
 
-## Reproduction (one command per phase)
+## Reproduction
 
-Prereqs: Node 22+, two burner keys in `cast wallet new` format at `$KEYS_DIR/admin.txt` and `$KEYS_DIR/session.txt` (default `~/workspace/agents-open-for-business-keys/`, **outside** the repo), wallet funded (faucets for the prep steps; ~20 CELO for the grant).
+Prereqs: Node 22+; two burner keys in `cast wallet new` format at `$KEYS_DIR/admin.txt` and `$KEYS_DIR/session.txt` (default `~/workspace/agents-open-for-business-keys/`, **outside** the repo); the operator's one-time Agent Vault dashboard setup (checklist in SUBMISSION.md) which produces `$KEYS_DIR/agentvault.env`.
 
 ```bash
 npm install
-npm run fund       # swap CELO->USDC, top up the wallet (tagged txs)
-npm run register   # ERC-8004 registration (gas only)
-npm run provision  # session grant (needs the KeyStore fees covered, above)
-npm run run-job    # the paid job + enforcement demos -> agents/job-runs/<ts>/brief.md
-npm run revoke     # revoke proof + re-grant
-npm run status     # balances, identity, session state
+npm run register    # ERC-8004 registration (gas only) — already done: agent #10186
+npm run av:status   # AV connection, catalog summary, balances
+npm run av:fund     # 0.011 USDC -> AV wallet (needs AGENTVAULT_WALLET_ADDRESS from the dashboard)
+npm run av:signup   # Dailymotion signup through the vault + fresh sign-in proof
+npm run av:job      # 2 paid x402 calls -> brief.md + evidence-payments.json
 ```
 
 ## Addresses
 
 | Thing | Address |
 |---|---|
-| Agent wallet / admin (EIP-7702) | `0xb521772A5F2E3f918174Ff1152c744243b84611d` |
-| Session key (agent) | `0x3b5E7fD558f85c6A0388c6BfaCE1d102e9835098` |
+| Admin EOA (faucet-funded burner; funded the AV wallet) | `0xb521772A5F2E3f918174Ff1152c744243b84611d` |
+| Session EOA (burner, prep steps) | `0x3b5E7fD558f85c6A0388c6BfaCE1d102e9835098` |
 | ERC-8004 agent id | `10186` |
+| Agent Vault wallet | _(created in the operator's dashboard step; address recorded in `agents/state.json` when funded)_ |
 | Prize payout wallet (operator) | `0x9be63B7D664261A4D8c8aDa8442d76794be5659e` |

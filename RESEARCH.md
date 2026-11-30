@@ -80,3 +80,127 @@ The Phase-1 note "session-key Keystore registration is on by default… we keep 
 - **Wallet shape:** the Altana wallet is an **EIP-7702** account — `createWallet` returns `wallet.address == admin EOA address`; the delegation is only installed by the first (fee-gated) relay intent, so the EOA currently has no code (`eth_getCode` = `0x`).
 - **ERC-8004 was completed anyway:** the registry's `register(string)` is permissionless and gas-only, callable directly by the wallet EOA — **agent #10186**, tx `0x938521cbb4d9f07d96af1e41154350a9375739e7a567ba17db6dbf26c2fee1ff` (tagged). The SDK's `registerAgentIdentity` cannot be used pre-grant (it routes through the same fee-gated first intent).
 - Operational lessons: (1) a Uniswap `STF` revert here was plain insufficient balance after gas (0.2394 < 0.24 swap amount), not a suffix/protocol issue — tagged swaps work; (2) forno.celo.org can serve stale `balanceOf` reads for a few seconds after a receipt — cross-check with a second read before concluding a transfer failed.
+
+---
+
+## PIVOT (2026-11-30) — Agent Vault track (Self) replaces Altana
+
+Operator decision: abandon the Altana track (KeyStore fee gate, Phase-2 addendum
+above) and enter **Agent Vault: Online & Onchain Checkouts (Self)** — 1st $700 /
+2nd $300, paid in CELO. Judging: integration quality 30% · innovation/value 30% ·
+named user + real job done 25% · real use 15%. Judge: Self. Everything from the
+Altana run that the rules require in *every* track carries over unchanged:
+ERC-8004 agent #10186 ✔, attribution codes on our own txs ✔, public repo ✔,
+payout wallet `0x9be63B7D664261A4D8c8aDa8442d76794be5659e` ✔.
+
+### What Agent Vault is (docs.agentvault.io, docs.celo.org/build/agents/agent-vault)
+
+- A vault by **Self Labs**: the account holder stores cards, logins and
+  addresses in a dashboard (app.agentvault.io). Agents receive **mock tokens**
+  (`av_card_1_number_…`, `av_login_…_password_…`) and drive a browser that runs
+  **inside Agent Vault's proxy**; at each fill the proxy checks the holder's
+  rules and types the *real* value. The agent never holds a card number, a
+  password, or a wallet key. Logins are URL-locked to their registered site.
+- Integrations: hosted MCP (OAuth), self-run MCP (`@agentvault/mcp`, API key),
+  **Playwright SDK `@agentvault/playwright`** (API key; tarball at
+  app.agentvault.io/sdk/agentvault-playwright.tgz — not on npm), HTTP API
+  (API key; everything except browser driving). Env:
+  `SELF_AGENT_PAY_API_KEY` (`av_…`, shown once), `SELF_AGENT_PAY_PROXY_URL`
+  (`wss://proxy.agentvault.io/v1`), `SELF_AGENT_PAY_API_URL`
+  (`https://api.agentvault.io`).
+- **Pricing — ✅ a Free plan exists and suffices; no paid plan, no KYC.**
+  Free: $0, **5 card payments / rolling 30 days** (a "payment" = a card fill),
+  1 agent card, **unlimited credentials (logins)**. Plus ($19/mo) only raises
+  quotas and adds daily limits/webhooks — not needed. The Plus *trial* asks for
+  a card at checkout — **we do not take it**. Account creation is an email
+  sign-in at app.agentvault.io ("Your account is created on first sign-in") —
+  a **human web step**, no identity verification.
+- **The agent wallet (our x402 leg):** Agent Vault creates a **Celo-mainnet**
+  wallet and holds its key. The holder funds it with **USDC / USD₮ / USA₮ on
+  Celo** (send from any wallet; **no CELO needed** — the facilitator submits,
+  the wallet only signs). The agent pays **Buy (usebuy.ai) services only** via
+  MCP `pay_request` / SDK `payRequest` / HTTP `POST /v1/wallet/pay` (on the
+  proxy origin), with `card` = the wallet handle `av_wallet_<userId>` from the
+  token catalog's `wallets`. The answer carries `txHash`, `amount`, `token`,
+  `outcome`. First payment to a new seller asks the holder to **approve the
+  seller** (dashboard / Marketplace tab / prompt); `payRequest`'s `wait`
+  option polls through that approval in-call. Agent-card limits govern wallet
+  payments when a card is linked; an ungoverned wallet still asks before
+  paying an unapproved seller. Only the holder can withdraw.
+  → Our funding plan: transfer **0.011 USDC** of our existing faucet-derived
+  USDC (admin EOA holds exactly 0.011625 USDC) to the AV wallet address
+  (dashboard → Wallet → Receive), tagged with both ERC-8021 codes like every
+  tx we originate. Two gateway calls at 0.005 USDC = 0.010, leaving ~0.001.
+- **API key settings that make one key do everything** (dashboard → Vault →
+  API keys → New key): Cards **All cards** (⇒ can pay from the agent wallet;
+  with "Only selected" the holder must also tick *Also let this key pay from
+  the agent wallet*), Logins **All logins**, Signing up **ON** ("Let this key
+  create and change its own logins" — needed for `createLogin`), Verification
+  **test card OFF** (a test-card key can *never* pay from the wallet and sees
+  no `wallets` in its catalog). Key is shown **once** — it must reach the
+  agent out-of-band and is stored only in the keys dir, never in the repo.
+- **Sign-in leg — agent signup + sign-in (no card anywhere):** with the signup
+  grant, the agent files `createLogin({ website, email })`; the vault mints a
+  password **neither holder nor agent ever sees**; the holder approves the
+  request on the dashboard Logins page (or the site+email is on their
+  *Pre-approved signups* list and it returns approved instantly). The agent
+  then fills the site's signup form in the proxy browser with the login's
+  tokens and can sign in with them in later sessions (`tokensForUrl` →
+  `logins[].tokens.email / .password`). Challenges (CAPTCHA / OTP / 3-DS) are
+  handed to the holder by design — we pick a site whose recorded flow has
+  none.
+- **Target site: dailymotion.com** — the open recipe registry
+  (`GET /v1/recipes?full=1`, no auth) carries a **verified** signup recipe
+  (`signup:dailymotion.com`, last verified 2026-09-30, **ownerSteps: none**):
+  stepped flow — "Continue with email" → email box `#username` (takes an
+  email) → password `input[type="password"]` → date-of-birth as three native
+  selects (month/day/year) → signed-in home; **no code, link or CAPTCHA**;
+  a fresh sign-in with the same credentials was verified to reach the signed-in
+  home. Gotchas recorded: a "verify your email" notice may show (the link,
+  if it ever arrives, is the owner's and is *not* needed for the demo);
+  from a European egress a Sourcepoint consent iframe can intercept clicks
+  (dismiss "Continue without accepting"); the sign-in reuses the same
+  email-first flow. The DOB step needs a date of birth from the operator
+  (env `SIGNUP_DOB`) — the code refuses to invent one. Fallbacks if the live
+  flow diverges: humblebundle.com (verified recipe; email-link confirmation
+  is the owner's step), deezer.com (verified but country-restricted signups).
+- **Evidence a submission can show:** Agent Vault **Activity** page (per-session
+  event stream incl. refusals — a record agents cannot edit), session outcomes
+  (`browser.outcome()` / `get_session_outcome`: token kinds filled, denials),
+  signup request ids, wallet **Payments** list (seller, amount, status,
+  **Transaction** hash) and the Celo tx hashes themselves on celoscan.io.
+- **What stays the same vs the Altana design:** the *job* is unchanged — two
+  paid X-search calls on the usebuy.ai gateway (0.005 USDC each, POST
+  `https://gateway.usebuy.ai/v1/social/x/posts/search`, payTo
+  `0x20faAca5F980E29639A0FCC6dcA6988E18ed333B`) → research brief for elsanani.
+  What changes is *who pays and how the mandate is enforced*: the Agent Vault
+  wallet pays (we never hold its key), bounded by our own code-level budget
+  (max 2 calls, max 0.005 each, 0.011 total) plus Agent Vault's agent-card
+  limits and seller approvals — instead of an Altana session key.
+- ⚠️ One honest limitation: x402 settlements made by Agent Vault are submitted
+  by the facilitator, so they cannot carry our ERC-8021 calldata suffix
+  (the event's own FAQ says x402 payments do not carry tags; sellers register
+  a PayTo address instead). Our *own* originated txs (the wallet funding
+  transfer) still carry both codes.
+- ⚠️ Event rule "Follow @Celo and @CeloDevs on X" — flagged again, **not
+  actioned** (operator's X account is off-limits for this agent).
+
+### ⛔ Operator steps (human web steps — full checklist in SUBMISSION.md)
+
+Account creation + wallet setup + API key are dashboard-only actions at
+**https://app.agentvault.io**: (1) email sign-in (creates the account, stay on
+**Free** — decline any Plus trial, it asks for a card); (2) Vault → Wallet →
+Set up wallet (accept terms) and copy the wallet **Receive** address;
+(3) Vault → API keys → New key with the settings above, copy the `av_…` key
+**once** into the keys dir as `agentvault.env`; (4) be reachable to approve
+the Dailymotion signup request and the first Buy seller payment when the job
+runs (dashboard prompts / notifications, each ~1 click, 15-min window);
+(5) supply the signup email + a date of birth for the Dailymotion account.
+No card is added anywhere, no plan is bought, no KYC exists in this product.
+
+Sources: docs.agentvault.io (index/quickstart/concepts, dashboard/billing,
+dashboard/wallet, dashboard/api-keys, dashboard/logins, guides/sign-in,
+guides/agent-signup, reference/http-api, reference/token-catalog);
+docs.celo.org/build/agents/agent-vault; api.agentvault.io/v1/recipes?full=1
+(registry bundle, fetched 2026-11-30); @agentvault/playwright SDK tarball
+(dist/index.d.ts read directly).
