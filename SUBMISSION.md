@@ -50,6 +50,7 @@ This entry previously targeted the Altana track; that path was abandoned on 2026
 | 11 | x402 payment 2 ("x402 agent payments", 0.005 USDC) | ✅ `0x09de0844fe717c617a6f32efe941be30490dd80ec61245d50808ce6ec5c12c75` (paymentId `pay:jn74cmx4antvtg89e6r78kgnzn8k6tjt:asr-20261130-q2-r2`; no second approval — seller allowlisted) |
 | 12 | Budget-bite demo: third call refused (~0.001 USDC left) | ✅ refused with code `insufficient_balance` — "The wallet holds less than the price in USDC… nothing was paid" — recorded in `evidence-payments.json` |
 | 13 | Job deliverable: research brief for elsanani | ✅ `agents/job-runs/2026-11-30T13-46-39-941Z-av/brief.md` (12 posts from the 2 paid calls; raw responses `call1.json` / `call2.json` alongside) |
+| 14 | Post-enrollment attribution fix: 0 CELO self-transfer from the agent wallet carrying all three ERC-8021 codes incl. the Loops-assigned `celo_2033b0b19346` (rows 1–12 predate enrollment and carry `agentspend_rail` + `celo_51ff2ced5a72` only) | ✅ `0x44722f4a7c4e1cb17d1040b2b9a23be6660353869ac2e05ad3730f58d7499704` (block 84148536; on-chain input verified to end with the three-code suffix) |
 
 ## Operator steps
 

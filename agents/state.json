@@ -39,5 +39,20 @@
   "agentVaultJobRun": {
     "dir": "agents/job-runs/2026-11-30T13-46-39-941Z-av/",
     "at": "2026-11-30T13:58:45.127Z"
+  },
+  "loopsTagFix": {
+    "txHash": "0x44722f4a7c4e1cb17d1040b2b9a23be6660353869ac2e05ad3730f58d7499704",
+    "blockNumber": 84148536,
+    "at": "2026-11-30T14:34:53.864Z",
+    "from": "0xb521772A5F2E3f918174Ff1152c744243b84611d",
+    "to": "0xb521772A5F2E3f918174Ff1152c744243b84611d",
+    "valueCelo": "0",
+    "codes": [
+      "agentspend_rail",
+      "celo_51ff2ced5a72",
+      "celo_2033b0b19346"
+    ],
+    "gasCostCelo": "0.004805325",
+    "purpose": "Post-enrollment tx carrying the Loops-assigned attribution tag celo_2033b0b19346 (REVIEW check); earlier txs predate enrollment and carry only agentspend_rail + celo_51ff2ced5a72."
   }
 }
