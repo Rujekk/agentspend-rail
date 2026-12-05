@@ -17,7 +17,9 @@
     "run-job": "tsx agents/run_job.ts",
     "status": "tsx agents/status.ts",
     "revoke": "tsx agents/revoke.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@agentvault/playwright": "https://app.agentvault.io/sdk/agentvault-playwright.tgz",

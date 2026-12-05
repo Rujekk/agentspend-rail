@@ -2,7 +2,7 @@
 // The Identity Registry's register() is permissionless and gas-only; the
 // registrant is the caller — our wallet (admin EOA == Altana 7702 address).
 // This is independent of the Altana relay and its KeyStore fee gate.
-import { encodeFunctionData, parseEventLogs, type Address } from "viem";
+// ABI / agentURI / calldata / event parsing live in identity_core.ts.
 import {
   adminWalletClient,
   publicClient,
@@ -11,35 +11,7 @@ import {
   ERC8004_REGISTRY,
   saveState,
 } from "./lib.js";
-
-const REGISTRY_ABI = [
-  {
-    type: "function",
-    name: "register",
-    stateMutability: "nonpayable",
-    inputs: [{ name: "agentURI", type: "string" }],
-    outputs: [{ name: "agentId", type: "uint256" }],
-  },
-  {
-    type: "function",
-    name: "balanceOf",
-    stateMutability: "view",
-    inputs: [{ name: "owner", type: "address" }],
-    outputs: [{ type: "uint256" }],
-  },
-  {
-    type: "event",
-    name: "Registered",
-    inputs: [
-      { name: "agentId", type: "uint256", indexed: true },
-      { name: "agentURI", type: "string", indexed: false },
-      { name: "owner", type: "address", indexed: true },
-    ],
-  },
-] as const;
-
-const AGENT_URI =
-  "https://raw.githubusercontent.com/Rujekk/agentspend-rail/main/agent-card.json";
+import { REGISTRY_ABI, AGENT_URI, buildRegisterCalldata, parseRegisteredAgentId } from "./identity_core.js";
 
 async function main() {
   const admin = adminAddress();
@@ -56,19 +28,10 @@ async function main() {
   }
   const hash = await taggedSend(adminWalletClient(), {
     to: ERC8004_REGISTRY,
-    data: encodeFunctionData({
-      abi: REGISTRY_ABI,
-      functionName: "register",
-      args: [AGENT_URI],
-    }),
+    data: buildRegisterCalldata(),
   });
   const receipt = await publicClient.getTransactionReceipt({ hash });
-  const events = parseEventLogs({
-    abi: REGISTRY_ABI,
-    eventName: "Registered",
-    logs: receipt.logs,
-  });
-  const agentId = events[0]?.args.agentId;
+  const agentId = parseRegisteredAgentId(receipt.logs);
   console.log("register tx:", hash);
   console.log("agentId:", agentId?.toString());
   saveState({
