@@ -25,7 +25,7 @@
     "@agentvault/playwright": "https://app.agentvault.io/sdk/agentvault-playwright.tgz",
     "@altananetwork/sdk": "^1.2.0",
     "@celo/attribution-tags": "^0.7.0",
-    "viem": "^2.58.8"
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
