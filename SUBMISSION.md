@@ -94,3 +94,11 @@ The event rules include **"Follow @Celo and @CeloDevs on X."** The agent does no
 | Attribution codes | `agentspend_rail`, `celo_51ff2ced5a72` |
 | Balances after the run (verified 2026-11-30 via `npm run av:status`) | admin 0.14857747 CELO + 0.000625 USDC; session 0.045340475 CELO; Agent Vault wallet 0.001 USDC (0.011 funded − 2 × 0.005 paid) |
 | Agent Vault wallet | `0xdbb240c0e43d7c343593a7052843ce2808f7ea34` (handle `av_wallet_95evf`, userId `95evf`, network celo) |
+
+## Post-review improvements (2026-12-05)
+
+Appended after the AskBots round-2 review; no submitted fact above is changed.
+
+- **Automated tests added:** `npm test` runs a 26-test offline suite (`tests/`) covering the payment flow (x402 request construction, settlement verification, budget-bite refusal, duplicate-payment guard) and the agent flow (ERC-8021 attribution, ERC-8004 registration encoding/parsing, Agent Vault env gate) with all network, wallet and Agent Vault calls stubbed.
+- **Dependencies upgraded:** viem 2.58.8 → 2.58.10, which moves its pinned `ws` from 8.21.0 to 8.23.1 and clears the high-severity `ws` advisory (GHSA-37g9-w4hg-h9qr) behind the review's dependency findings; the dependency set now reports zero advisories.
+- **CI:** a GitHub Actions workflow runs `npm ci` + `npm run build` + `npm test` on every push and pull request.
